@@ -3,21 +3,21 @@ package handler
 import (
 	"net/http"
 
+	"github.com/ShekleinAleksey/configuration-service/internal/service"
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
-	"github.com/zhashkevych/todo-app/pkg/service"
 )
 
 type Handler struct {
-	PurchaseHandler *PurchaseHandler
-	CategoryHandler *CategoryHandler
+	ConfigHandler *ConfigHandler
+	DeviceHandler *DeviceHandler
 }
 
 func NewHandler(s *service.Service) *Handler {
 	return &Handler{
-		PurchaseHandler: NewPurchaseHandler(s.PurchaseService),
-		CategoryHandler: NewCategoryHandler(s.CategoryService),
+		ConfigHandler: NewConfigHandler(s.ConfigService),
+		DeviceHandler: NewDeviceHandler(s.DeviceService),
 	}
 }
 
@@ -40,11 +40,14 @@ func (h *Handler) InitRoutes() *gin.Engine {
 	{
 		devices := api.Group("/device")
 		{
-			devices.GET("", h.CategoryHandler.GetAllCategories)
-			devices.POST("", h.CategoryHandler.CreateCategory)
-			devices.GET("/:id", h.CategoryHandler.GetCategory)
-			devices.PUT("/:id", h.CategoryHandler.UpdateCategory)
-			devices.DELETE("/:id", h.CategoryHandler.DeleteCategory)
+			devices.POST("", h.DeviceHandler.CreateDevice)
+			devices.GET("", h.DeviceHandler.GetDevices)
+			devices.POST("/:id/configs", h.ConfigHandler.CreateConfig)
+			devices.GET("/:id/configs", h.ConfigHandler.GetConfigs)
+		}
+		configs := api.Group("/configs")
+		{
+			configs.POST("/:id/apply", h.ConfigHandler.MarkAsApplied)
 		}
 	}
 
